@@ -1941,7 +1941,7 @@ class FloppyManagerWindow(QMainWindow):
             self.image = None
             self.image_path = None
             self.setWindowTitle("FloppyManager")
-            
+
             # Clear any pending cut/copy state to prevent cross-image operations
             if self._cut_entries:
                 self._cut_entries = []
@@ -1954,7 +1954,10 @@ class FloppyManagerWindow(QMainWindow):
                     self.logger.warning(f"Failed to cleanup temp dir: {e}")
                 finally:
                     self._last_copy_temp_dir = None
-            
+
+            # Forget the last image so we don't silently reopen it on next launch
+            self.settings.remove('last_image_path')
+
             self.refresh_file_list()
             self.logger.info("Image closed")
             self.status_bar.showMessage("Image closed")
