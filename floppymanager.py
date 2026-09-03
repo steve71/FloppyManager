@@ -88,7 +88,9 @@ class FloppyManagerWindow(QMainWindow):
         # Initialize clipboard manager
         self.clipboard_mgr = ClipboardManager(self.logger)
         self._cut_entries = []  # Keep for UI dimming
-        
+        self._last_copy_temp_dir = None
+        self._clipboard_source_cluster = None
+
         # Register cleanup on exit
         atexit.register(self._cleanup_temp_dir)
         
