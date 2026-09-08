@@ -2,6 +2,7 @@
 
 ## Python PySide6 GUI for managing FAT12 floppy disk images
 
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white) ![PySide6](https://img.shields.io/badge/PySide6-6.8%2B-41CD52?logo=qt&logoColor=white) ![Status](https://img.shields.io/badge/Status-Active-2ea44f) ![License](https://img.shields.io/badge/License-MIT-yellow)
 A modern, easy-to-use GUI application for creating and managing raw FAT12 floppy disk images (.img) used with Gotek/FlashFloppy drives in vintage piano keyboards. Eliminates the hassle of mounting virtual disks—simply create an image, drag and drop your files, and copy to USB. Verified working with Yamaha DGX-500 + Gotek SFR1M44-U100LQD (FlashFloppy firmware)
 
 <img width="855" height="547" alt="image" src="https://github.com/user-attachments/assets/2bc9f850-47e6-4784-ae55-221e105c8077" />

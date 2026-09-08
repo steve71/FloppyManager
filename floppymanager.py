@@ -88,7 +88,9 @@ class FloppyManagerWindow(QMainWindow):
         # Initialize clipboard manager
         self.clipboard_mgr = ClipboardManager(self.logger)
         self._cut_entries = []  # Keep for UI dimming
-        
+        self._last_copy_temp_dir = None
+        self._clipboard_source_cluster = None
+
         # Register cleanup on exit
         atexit.register(self._cleanup_temp_dir)
         
@@ -1939,7 +1941,7 @@ class FloppyManagerWindow(QMainWindow):
             self.image = None
             self.image_path = None
             self.setWindowTitle("FloppyManager")
-            
+
             # Clear any pending cut/copy state to prevent cross-image operations
             if self._cut_entries:
                 self._cut_entries = []
@@ -1952,7 +1954,10 @@ class FloppyManagerWindow(QMainWindow):
                     self.logger.warning(f"Failed to cleanup temp dir: {e}")
                 finally:
                     self._last_copy_temp_dir = None
-            
+
+            # Forget the last image so we don't silently reopen it on next launch
+            self.settings.remove('last_image_path')
+
             self.refresh_file_list()
             self.logger.info("Image closed")
             self.status_bar.showMessage("Image closed")
