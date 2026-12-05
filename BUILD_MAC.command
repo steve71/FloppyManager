@@ -66,7 +66,7 @@ echo "Please wait..."
 echo ""
 
 # Clean previous build artifacts
-rm -rf build dist *.spec
+rm -rf build dist
 
 # Run PyInstaller
 python3 -m PyInstaller --clean --noconfirm floppymanager.spec
