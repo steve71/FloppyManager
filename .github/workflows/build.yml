@@ -1,0 +1,76 @@
+name: Build
+
+# Every push and pull request: run the tests and build the Windows exe
+# (downloadable from the run's Artifacts section).
+# Pushing a v* tag also creates a draft release with the exe, its SHA-256
+# and a build provenance attestation; the release stays a draft until it
+# is published by hand.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write      # draft release on tags
+      id-token: write      # build provenance attestation
+      attestations: write
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+
+      - name: Run tests
+        run: python -m pytest -q tests
+
+      - name: Build exe
+        run: python -m PyInstaller --clean --noconfirm floppymanager.spec
+
+      - name: SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/FloppyManager.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  FloppyManager.exe" | Out-File -Encoding ascii dist/FloppyManager.exe.sha256
+          Get-Content dist/FloppyManager.exe.sha256
+
+      - name: Attest build provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/FloppyManager.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FloppyManager-windows
+          path: |
+            dist/FloppyManager.exe
+            dist/FloppyManager.exe.sha256
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" --draft --verify-tag
+          --title "FloppyManager ${{ github.ref_name }}"
+          --notes "Built by GitHub Actions from ${{ github.sha }}. Check the exe with: gh attestation verify FloppyManager.exe -R ${{ github.repository }}"
+          dist/FloppyManager.exe dist/FloppyManager.exe.sha256
